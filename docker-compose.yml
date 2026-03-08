@@ -1,0 +1,83 @@
+version: "3.8"
+
+services:
+  # MariaDB Database
+  db:
+    image: mariadb:latest
+    container_name: nextcloud-db
+    restart: always
+    
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_INITDB_SKIP_TZINFO=1
+    
+    command: 
+      - --transaction-isolation=READ-COMMITTED 
+      - --binlog-format=ROW
+      - --max_allowed_packet=16M
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    
+    volumes:
+      - /mnt/sda1/nextcloud/db:/var/lib/mysql
+    
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    
+    networks:
+      - nextcloud-network
+
+  # Nextcloud Application
+  app:
+    image: nextcloud:${NEXTCLOUD_VERSION}
+    container_name: nextcloud-app
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    
+    environment:
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_HOST=db
+      - NEXTCLOUD_ADMIN_USER=${NEXTCLOUD_ADMIN_USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${NEXTCLOUD_ADMIN_PASSWORD}
+      - NEXTCLOUD_TRUSTED_DOMAINS=${NEXTCLOUD_TRUSTED_DOMAINS}
+      - OVERWRITEPROTOCOL=https
+      - OVERWRITEHOST=${NEXTCLOUD_DOMAIN}
+      - OVERWRITEWEBROOT=/
+    
+    ports:
+      - "8080:80"
+    
+    volumes:
+      - /mnt/sda1/nextcloud/nextcloud:/var/www/html
+      - /mnt/sda1/nextcloud/app/custom_apps:/var/www/html/custom_apps
+      - /mnt/sda1/nextcloud/app/config:/var/www/html/config
+      - /mnt/sda1/nextcloud/app/data:/var/www/html/data
+      - /mnt/sda1/nextcloud/app/theme:/var/www/html/themes
+      - ./nextcloud-php.ini:/usr/local/etc/php/conf.d/nextcloud.ini:ro
+    
+    networks:
+      - nextcloud-network
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/status.php"]
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+networks:
+  nextcloud-network:
+    driver: bridge
+
+volumes:
+  db-data:
+    driver: local

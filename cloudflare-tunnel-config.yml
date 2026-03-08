@@ -1,0 +1,38 @@
+# Cloudflare Tunnel Configuration
+# Location: ~/.cloudflared/config.yml or /etc/cloudflared/config.yml
+# 
+# Get your tunnel ID from: cloudflared tunnel list
+# Replace YOUR_TUNNEL_ID with your actual tunnel ID
+
+tunnel: nextcloud  # or use your tunnel ID from 'cloudflared tunnel list'
+credentials-file: /root/.cloudflared/YOUR_TUNNEL_ID.json
+
+# Forward traffic to your Nextcloud
+ingress:
+  # HTTPS routing to Nextcloud
+  - hostname: nextcloud.palovi.org
+    service: http://localhost:8080
+  
+  # Optional: SSH access for admin purposes
+  # This allows SSH through Cloudflare tunnel
+  # Access via: ssh -o ProxyCommand="cloudflared access ssh --hostname %h" user@ssh.palovi.org
+  - hostname: ssh.palovi.org
+    service: ssh://localhost:22
+  
+  # Catch-all for any other traffic
+  - service: http_status:404
+
+# Optional: Enable debug logging
+# loglevel: debug
+
+# Optional: Enable metrics collection
+# metrics: localhost:7337
+
+# Optional: autoupdate cloudflared daemon daily
+autoupdate-freq: 24h
+
+# Optional: grace period for connections to finish
+grace-period: 30s
+
+# Optional: run cloudflared with a specific log directory
+# log-directory: /var/log/cloudflared

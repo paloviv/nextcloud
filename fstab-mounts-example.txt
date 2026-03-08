@@ -1,0 +1,58 @@
+# /etc/fstab Mount Points Example
+# 
+# This file shows how to add permanent mount points for your data and backup drives
+# 
+# Usage:
+# 1. Find your disk device names: sudo lsblk -f
+# 2. Edit /etc/fstab: sudo nano /etc/fstab
+# 3. Add entries below (adjust device names as needed)
+# 4. Test: sudo mount -a
+# 5. Verify: mount | grep mnt
+
+# ============================================================================
+# PERSISTENT MOUNT POINTS FOR NEXTCLOUD
+# ============================================================================
+# Format: Device      MountPoint      Filesystem   Options              Dump Pass
+# Device: /dev/sdXY (get from lsblk)
+# nofail: Don't fail boot if mount fails
+# defaults: Standard options
+# Dump: 0 = skip backup, Pass: 2 = fsck priority
+
+# Primary data drive (sda1) - for Nextcloud data
+/dev/sda1    /mnt/sda1    ext4    defaults,nofail    0    2
+
+# Secondary drive (sdb1) - for backups
+/dev/sdb1    /mnt/sdb1    ext4    defaults,nofail    0    2
+
+# ============================================================================
+# ALTERNATIVE: UUID-based mounting (more reliable)
+# ============================================================================
+# Get UUIDs: sudo blkid
+# Then use instead of device names:
+#
+# UUID=12345678-1234-1234-1234-123456789abc    /mnt/sda1    ext4    defaults,nofail    0    2
+# UUID=87654321-4321-4321-4321-abcdef123456    /mnt/sdb1    ext4    defaults,nofail    0    2
+
+# ============================================================================
+# TESTABLE COMMANDS
+# ============================================================================
+# List block devices with UUIDs: blkid
+#   This shows: /dev/sdXY: UUID="..." TYPE="ext4"
+#
+# Check current mount: mount | grep /mnt/
+#
+# Verify fstab syntax: sudo mount -a
+#
+# Check disk space: df -h
+#
+# Check disk health: smartctl -a /dev/sda (requires smartmontools)
+
+# ============================================================================
+# NOTES
+# ============================================================================
+# - Make backups before editing fstab: sudo cp /etc/fstab /etc/fstab.backup
+# - Test with 'sudo mount -a' before rebooting
+# - nofail option prevents boot failure if disk missing
+# - Using UUIDs is preferred for flexibility (devices may get renumbered)
+# - Ensure directories exist: sudo mkdir -p /mnt/sda1 /mnt/sdb1
+# - Set permissions: sudo chmod 755 /mnt/sda1 /mnt/sdb1

@@ -1,0 +1,108 @@
+# Nextcloud Backup - Systemd Service and Timer
+# 
+# This file shows how to set up automated backups using systemd
+# 
+# Installation:
+# 1. Copy nextcloud-backup.service to /etc/systemd/system/
+# 2. Copy nextcloud-backup.timer to /etc/systemd/system/
+# 3. Run: sudo systemctl daemon-reload
+# 4. Run: sudo systemctl enable nextcloud-backup.timer
+# 5. Run: sudo systemctl start nextcloud-backup.timer
+# 6. Check: sudo systemctl list-timers
+#
+# ============================================================================
+# File 1: /etc/systemd/system/nextcloud-backup.service
+# ============================================================================
+[Unit]
+Description=Nextcloud Backup Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/path/to/nextcloud-backup.sh
+# Run as root to access all files
+User=root
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+
+
+# ============================================================================
+# File 2: /etc/systemd/system/nextcloud-backup.timer
+# ============================================================================
+[Unit]
+Description=Nextcloud Backup Timer
+Requires=nextcloud-backup.service
+
+[Timer]
+# Run daily at 2:00 AM
+OnCalendar=daily
+OnCalendar=*-*-* 02:00:00
+
+# Run immediately if system is down at scheduled time
+Persistent=true
+
+# Run 15 minutes after boot if system boot passes scheduled time
+OnBootSec=15min
+
+[Install]
+WantedBy=timers.target
+
+
+# ============================================================================
+# USEFUL COMMANDS
+# ============================================================================
+# Enable the timer:
+#   sudo systemctl enable nextcloud-backup.timer
+#
+# Start the timer:
+#   sudo systemctl start nextcloud-backup.timer
+#
+# Check timer status:
+#   sudo systemctl status nextcloud-backup.timer
+#
+# List all timers:
+#   sudo systemctl list-timers
+#
+# View next run time:
+#   sudo systemctl list-timers nextcloud-backup.timer
+#
+# View timer logs:
+#   sudo journalctl -u nextcloud-backup.service -n 20 -f
+#
+# Run backup manually:
+#   sudo systemctl start nextcloud-backup.service
+#
+# Stop the timer:
+#   sudo systemctl stop nextcloud-backup.timer
+#
+# Disable the timer:
+#   sudo systemctl disable nextcloud-backup.timer
+#
+# Edit timer schedule:
+#   sudo systemctl edit nextcloud-backup.timer
+#
+# Reload systemd after changes:
+#   sudo systemctl daemon-reload
+
+# ============================================================================
+# SCHEDULING EXAMPLES
+# ============================================================================
+# Daily at 2 AM:
+#   OnCalendar=daily
+#   OnCalendar=*-*-* 02:00:00
+#
+# Every 6 hours:
+#   OnCalendar=*-*-* 00,06,12,18:00:00
+#
+# Every Sunday at midnight:
+#   OnCalendar=Sun *-*-* 00:00:00
+#
+# Every 1st of month at 1 AM:
+#   OnCalendar=*-*-01 01:00:00
+#
+# Multiple times per day:
+#   OnCalendar=*-*-* 02,14:00:00

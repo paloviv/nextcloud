@@ -1,0 +1,48 @@
+# Git Ignore - Nextcloud IaC Setup
+# 
+# This file prevents sensitive information and system files from being
+# committed to version control
+
+# Environment files (contains passwords!)
+.env
+.env.local
+.env.*.local
+
+# Backup files
+*.backup
+*.bak
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+
+# Docker volumes and data (too large to commit)
+volumes/
+.git/
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Specific directories we want to ignore
+.cloudflared/
+portainer_data/
+
+# Only commit the example, not the actual env file
+# .env is in .gitignore, but .env.example should be committed
+# (!.env.example would override the ignore for that file)

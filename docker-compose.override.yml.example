@@ -1,0 +1,161 @@
+# Docker Compose Override Example
+# 
+# This file shows how to override the base docker-compose.yml for
+# different environments (development, staging, production)
+#
+# Usage:
+#   docker-compose -f docker-compose.yml -f docker-compose.override.yml up -d
+#
+# Or simply rename this to docker-compose.override.yml and Docker Compose
+# will automatically use it if present.
+#
+# ============================================================================
+# Development Environment Example
+# ============================================================================
+# Uncomment and customize for your needs:
+#
+# version: "3.8"
+# 
+# services:
+#   app:
+#     # Enable debug mode
+#     environment:
+#       - DEBUG=1
+#       - LOG_LEVEL=debug
+#     
+#     # Mount local config volumes for easy development
+#     volumes:
+#       - ./config/config.php:/var/www/html/config/config.php:ro
+#   
+#   db:
+#     # Expose database port for local tools
+#     ports:
+#       - "3306:3306"
+#     
+#     # Add performance tuning for development
+#     environment:
+#       - SLOW_QUERY_LOG=1
+#       - SLOW_QUERY_TIME_SECONDS=1
+
+
+# ============================================================================
+# Production Hardening Example
+# ============================================================================
+# Uncomment for production deployment:
+#
+# version: "3.8"
+# 
+# services:
+#   app:
+#     # Restrict resource usage
+#     deploy:
+#       resources:
+#         limits:
+#           cpus: '2'
+#           memory: 4G
+#         reservations:
+#           cpus: '1'
+#           memory: 2G
+#     
+#     # Security options
+#     security_opt:
+#       - no-new-privileges:true
+#     
+#     # Read-only root filesystem
+#     read_only: true
+#     tmpfs:
+#       - /run
+#       - /tmp
+#   
+#   db:
+#     deploy:
+#       resources:
+#         limits:
+#           cpus: '2'
+#           memory: 2G
+#         reservations:
+#           cpus: '1'
+#           memory: 1G
+#     
+#     security_opt:
+#       - no-new-privileges:true
+
+
+# ============================================================================
+# Add Redis Cache Example
+# ============================================================================
+# For better performance with multiple users, add Redis caching:
+#
+# version: "3.8"
+# 
+# services:
+#   redis:
+#     image: redis:7-alpine
+#     container_name: nextcloud-redis
+#     restart: always
+#     
+#     volumes:
+#       - redis-data:/data
+#     
+#     command: redis-server --appendonly yes
+#     
+#     healthcheck:
+#       test: ["CMD", "redis-cli", "ping"]
+#       timeout: 5s
+#       retries: 5
+#       start_period: 10s
+#     
+#     networks:
+#       - nextcloud-network
+#   
+#   app:
+#     environment:
+#       - REDIS_HOST=redis
+#       - REDIS_PORT=6379
+#     depends_on:
+#       redis:
+#         condition: service_healthy
+# 
+# volumes:
+#   redis-data:
+#     driver: local
+
+
+# ============================================================================
+# ENVIRONMENT-SPECIFIC CONFIGURATION TIPS
+# ============================================================================
+#
+# DEVELOPMENT:
+#   - Enable debug logging
+#   - Expose database port for inspection
+#   - Mount config files for quick edits
+#   - Reduce memory limits for local testing
+#
+# STAGING:
+#   - Similar to production but with more logging
+#   - Use staging domain in NEXTCLOUD_DOMAIN
+#   - Test updates before production
+#
+# PRODUCTION:
+#   - Restrict resource usage
+#   - Enable security options
+#   - Use read-only root filesystem where possible
+#   - Implement resource limits (CPU/Memory)
+#   - Use health checks extensively
+#   - Consider Redis for caching with multiple users
+#   - Enable WAF with Cloudflare
+#
+# ============================================================================
+# USEFUL COMMANDS
+# ============================================================================
+#
+# Use specific override file:
+#   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# View merged configuration:
+#   docker-compose config
+#
+# Validate configuration:
+#   docker-compose config --quiet
+#
+# ============================================================================
